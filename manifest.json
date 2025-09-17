@@ -1,0 +1,30 @@
+{
+  "name": "Rapports Répétitions ENA",
+  "short_name": "Rapports ENA",
+  "description": "Application pour la création de rapports de répétitions de l'Église Néo Apostolique.",
+  "lang": "fr-FR",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background-color": "url('R.png')",
+  "theme_color": "#1a2a6c",
+  "icons": [
+    {
+      "src": "icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

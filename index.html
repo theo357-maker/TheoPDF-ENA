@@ -1,0 +1,1265 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport des Répétitions - Église Néo Apostolique</title>
+    
+    <!-- Lien vers le manifeste pour la PWA -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Thème de couleur pour la barre d'adresse du navigateur -->
+    <meta name="theme-color" content="#1a2a6c">
+    
+    <!-- Icône pour les onglets de navigateur et favoris -->
+    <link rel="icon" href="icon-512x512.png" type="image/png">
+    
+    <!-- Métadonnées pour iOS (pour une meilleure expérience sur iPhone/iPad) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rapports ENA">
+    <link rel="apple-touch-icon" href="icon-512x512.png">
+
+    <!-- Scripts et styles externes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('R.png');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        h1 {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            color: #FFD700;
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .app-container {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .form-container {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #1a2a6c;
+            border-bottom: 2px solid #FFD700;
+            padding-bottom: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #1a2a6c;
+            box-shadow: 0 0 0 2px rgba(26, 42, 108, 0.2);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .generate-btn {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(to right, #555, #333);
+            color: white;
+        }
+        
+        .save-btn {
+            background: linear-gradient(to right, #2e7d32, #1b5e20);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .repetition-form {
+            margin-top: 20px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+            position: relative;
+        }
+        
+        .repetition-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #1a2a6c;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .repetition-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .instructions h3 {
+            color: #FFD700;
+            background: #1a2a6c;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: #FFD700;
+        }
+        
+        .form-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .tab-btn.active {
+            background: #1a2a6c;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .delete-repetition {
+            background: #b21f1f;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .logo-preview {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed #1a2a6c;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px auto;
+            overflow: hidden;
+        }
+        
+        .logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .logo-upload-btn {
+            background: #1a2a6c;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .logo-upload-btn:hover {
+            background: #0d1a4d;
+        }
+        
+        .report-type-section {
+            background: #f0f5ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 2px solid #1a2a6c;
+        }
+        
+        .report-type-section h3 {
+            color: #1a2a6c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .report-type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .type-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .type-card.selected {
+            border-color: #FFD700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+            background: #f8f8f8;
+        }
+        
+        .type-card h4 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .type-card p {
+            color: #555;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .type-icon {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #1a2a6c;
+        }
+        
+        .save-info {
+            background: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 0 5px 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .multi-items-container {
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+        
+        .multi-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+            background: white;
+            margin-bottom: 5px;
+            border-radius: 4px;
+        }
+        
+        .multi-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .multi-item-content {
+            flex: 1;
+            font-size: 14px;
+        }
+        
+        .delete-item {
+            color: #b21f1f;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 16px;
+        }
+        
+        .add-item-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .add-item-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .add-item-btn {
+            background: #1a2a6c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .add-item-btn:hover {
+            background: #0d1a4d;
+        }
+        
+        .multi-items-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .items-count {
+            font-size: 12px;
+            color: #666;
+            font-weight: normal;
+        }
+        
+        .pdf-preview-container {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .pdf-preview {
+            width: 100%;
+            height: 600px;
+            border: 2px dashed #1a2a6c;
+            border-radius: 5px;
+            margin-top: 15px;
+            background: #f8f8f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .pdf-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .preview-title {
+            font-size: 1.2rem;
+            color: #1a2a6c;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.4s ease;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 900px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .repetition-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .report-type-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-container {
+                flex-direction: column;
+            }
+            
+            .add-item-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-file-alt"></i></div>
+                <h1>Rapport des Répétitions</h1>
+                <div class="logo-icon"><i class="fas fa-music"></i></div>
+            </div>
+            <p class="subtitle">Application officielle pour la création de rapports de répétitions - Église Néo Apostolique de la RDC Sud Est</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="form-container">
+                <div class="report-type-section">
+                    <h3>Sélectionnez le Type de Rapport</h3>
+                    <div class="report-type-grid">
+                        <div class="type-card" onclick="selectReportType('district')" id="district-type">
+                            <div class="type-icon"><i class="fas fa-landmark"></i></div>
+                            <h4>Rapport de District</h4>
+                            <p>Pour les rapports au niveau du district</p>
+                        </div>
+                        <div class="type-card" onclick="selectReportType('sous_district')" id="sous_district-type">
+                            <div class="type-icon"><i class="fas fa-map-marked-alt"></i></div>
+                            <h4>Rapport de Sous-District</h4>
+                            <p>Pour les rapports au niveau du sous-district</p>
+                        </div>
+                        <div class="type-card" onclick="selectReportType('communaute')" id="communaute-type">
+                            <div class="type-icon"><i class="fas fa-users"></i></div>
+                            <h4>Rapport de Communauté</h4>
+                            <p>Pour les rapports au niveau de la communauté</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-tabs">
+                    <button class="tab-btn active" onclick="openTab('admin-tab')">Administratif</button>
+                    <button class="tab-btn" onclick="openTab('repetitions-tab')">Répétitions</button>
+                    <button class="tab-btn" onclick="openTab('notes-tab')">Notes & Signature</button>
+                    <button class="tab-btn" onclick="openTab('logo-tab')">Logo</button>
+                </div>
+                
+                <div id="admin-tab" class="tab-content active">
+                    <h2 class="section-title">Informations Administratives</h2>
+                    
+                    <div class="form-group">
+                        <label for="district">District :</label>
+                        <input type="text" id="district" placeholder="Nom du district">
+                    </div>
+                    
+                    <div class="form-group" id="sous_district_group">
+                        <label for="sous_district">Sous-District :</label>
+                        <input type="text" id="sous_district" placeholder="Nom du sous-district">
+                    </div>
+                    
+                    <div class="form-group" id="communaute_group">
+                        <label for="communaute">Communauté :</label>
+                        <input type="text" id="communaute" placeholder="Nom de la communauté">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mois">Mois du Rapport :</label>
+                        <select id="mois">
+                            <option value="">Sélectionnez un mois</option>
+                            <option value="Janvier">Janvier</option>
+                            <option value="Février">Février</option>
+                            <option value="Mars">Mars</option>
+                            <option value="Avril">Avril</option>
+                            <option value="Mai">Mai</option>
+                            <option value="Juin">Juin</option>
+                            <option value="Juillet">Juillet</option>
+                            <option value="Août">Août</option>
+                            <option value="Septembre">Septembre</option>
+                            <option value="Octobre">Octobre</option>
+                            <option value="Novembre">Novembre</option>
+                            <option value="Décembre">Décembre</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="repetitions-tab" class="tab-content">
+                    <h2 class="section-title">Détails des Répétitions</h2>
+                    
+                    <div id="repetitions-container">
+                        <!-- Répétitions will be generated here -->
+                    </div>
+                    
+                    <button type="button" onclick="addRepetition()" style="background: #1a2a6c; color: white; margin-top: 10px;">
+                        <i class="fas fa-plus"></i> Ajouter une répétition
+                    </button>
+                </div>
+                
+                <div id="notes-tab" class="tab-content">
+                    <h2 class="section-title">Remarques et Signature</h2>
+                    
+                    <div class="form-group">
+                        <label for="remarques">Remarques :</label>
+                        <textarea id="remarques" placeholder="Ajoutez vos remarques ici..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nb">Notes importantes (N.B.) :</label>
+                        <textarea id="nb" placeholder="Ajoutez des notes importantes ici..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rapporteur">Rapporteur :</label>
+                        <input type="text" id="rapporteur" placeholder="Nom du rapporteur">
+                    </div>
+                </div>
+                
+                <div id="logo-tab" class="tab-content">
+                    <h2 class="section-title">Logo de l'Application</h2>
+                    
+                    <div class="logo-preview">
+                        <img id="logo-preview-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24'%3E%3Cpath fill='%231a2a6c' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.88-11.71L10 14.17l-2.12-2.12a.996.996 0 1 0-1.41 1.41l2.82 2.83c.39.39 1.02.39 1.41 0l5.3-5.3a.996.996 0 0 0 0-1.41c-.38-.39-1.02-.39-1.4-.01z'/%3E%3C/svg%3E" alt="Logo Preview">
+                    </div>
+                    
+                    <div class="logo-upload-btn" onclick="document.getElementById('logo-upload').click()">
+                        <i class="fas fa-upload"></i> Choisir un logo
+                    </div>
+                    <input type="file" id="logo-upload" accept="image/*" style="display: none" onchange="handleLogoUpload(event)">
+                    
+                    <p style="text-align: center; margin-top: 15px; color: #666;">
+                        Le logo sera affiché en haut du rapport PDF généré
+                    </p>
+                </div>
+                
+                <div class="save-info">
+                    <i class="fas fa-save" style="color: #4CAF50;"></i>
+                    <span>Votre rapport est automatiquement sauvegardé localement. Vous pouvez quitter et revenir plus tard pour continuer.</span>
+                </div>
+                
+                <div class="btn-container">
+                    <button class="generate-btn" onclick="handleGeneratePDF()">
+                        <i class="fas fa-file-pdf"></i> <span>Générer PDF</span>
+                    </button>
+                    <button class="save-btn" onclick="saveFormData()">
+                        <i class="fas fa-save"></i> <span>Sauvegarder</span>
+                    </button>
+                    <button class="reset-btn" onclick="resetForm()">
+                        <i class="fas fa-sync-alt"></i> <span>Réinitialiser</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="pdf-preview-container">
+                <h2 class="section-title">Aperçu du Rapport</h2>
+                <p class="preview-title">Le PDF généré utilisera toute la page sans espace vide</p>
+                <div class="pdf-preview">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500' viewBox='0 0 400 500'%3E%3Crect width='400' height='500' fill='white'/%3E%3Crect x='10' y='10' width='380' height='40' fill='%231a2a6c'/%3E%3Ctext x='200' y='35' font-family='Arial' font-size='16' fill='white' text-anchor='middle'%3EEGLISE NEO APOSTOLIQUE%3C/text%3E%3Ctext x='200' y='60' font-family='Arial' font-size='14' fill='black' text-anchor='middle'%3ERAPPORT DES R%26%23201;P%26%23201;TITIONS%3C/text%3E%3Crect x='10' y='80' width='380' height='320' stroke='black' fill='none'/%3E%3Cline x1='10' y1='110' x2='390' y2='110' stroke='black'/%3E%3Cline x1='10' y1='140' x2='390' y2='140' stroke='black'/%3E%3Cline x1='10' y1='170' x2='390' y2='170' stroke='black'/%3E%3Cline x1='10' y1='200' x2='390' y2='200' stroke='black'/%3E%3Cline x1='10' y1='230' x2='390' y2='230' stroke='black'/%3E%3Cline x1='10' y1='260' x2='390' y2='260' stroke='black'/%3E%3Cline x1='10' y1='290' x2='390' y2='290' stroke='black'/%3E%3Cline x1='10' y1='320' x2='390' y2='320' stroke='black'/%3E%3Cline x1='50' y1='80' x2='50' y2='400' stroke='black'/%3E%3Cline x1='90' y1='80' x2='90' y2='400' stroke='black'/%3E%3Cline x1='130' y1='80' x2='130' y2='400' stroke='black'/%3E%3Cline x1='170' y1='80' x2='170' y2='400' stroke='black'/%3E%3Cline x1='210' y1='80' x2='210' y2='400' stroke='black'/%3E%3Cline x1='250' y1='80' x2='250' y2='400' stroke='black'/%3E%3Cline x1='290' y1='80' x2='290' y2='400' stroke='black'/%3E%3Cline x1='330' y1='80' x2='330' y2='400' stroke='black'/%3E%3Cline x1='370' y1='80' x2='370' y2='400' stroke='black'/%3E%3Ctext x='30' y='100' font-family='Arial' font-size='10' fill='black' text-anchor='middle'%3EN°%3C/text%3E%3Ctext x='70' y='100' font-family='Arial' font-size='10' fill='black' text-anchor='middle'%3EDate%3C/text%3E%3Ctext x='110' y='100' font-family='Arial' font-size='10' fill='black' text-anchor='middle'%3EHeures%3C/text%3E%3Ctext x='150' y='100' font-family='Arial' font-size='10' fill='black' text-anchor='middle'%3ETenue Par%3C/text%3E%3Ctext x='190' y='100' font-family='Arial' font-size='10' fill='black' text-anchor='middle'%3EAccompagné%3C/text%3E%3Ctext x='230' y='100' font-family='Arial' font-size='10' fill='black' text-anchor='middle'%3ECantiques Appris%3C/text%3E%3Ctext x='270' y='100' font-family='Arial' font-size='10' fill='black' text-anchor='middle'%3ECantiques Répétés%3C/text%3E%3Ctext x='310' y='100' font-family='Arial' font-size='10' fill='black' text-anchor='middle'%3EEffectifs S%3C/text%3E%3Ctext x='350' y='100' font-family='Arial' font-size='10' fill='black' text-anchor='middle'%3EEffectifs F%3C/text%3E%3Ctext x='200' y='420' font-family='Arial' font-size='12' fill='black' text-anchor='middle'%3ERapport utilisant toute la page%3C/text%3E%3C/svg%3E" alt="PDF Preview">
+                </div>
+                <p style="text-align: center; margin-top: 15px; color: #666;">
+                    Le rapport PDF utilisera toute la page disponible sans espace vide
+                </p>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>Instructions d'utilisation</h3>
+            <ul>
+                <li><strong>Sauvegarde automatique :</strong> Vos données sont sauvegardées automatiquement dans votre navigateur.</li>
+                <li><strong>Continuer plus tard :</strong> Vous pouvez quitter et revenir plus tard pour compléter votre rapport.</li>
+                <li><strong>Sélection du type de rapport :</strong> Choisissez entre District, Sous-District ou Communauté</li>
+                <li><strong>Onglet Administratif :</strong> Remplissez les informations sur le district, sous-district et communauté</li>
+                <li><strong>Onglet Répétitions :</strong> Ajoutez les détails de chaque répétition (jusqu'à 7)</li>
+                <li><strong>Onglet Notes & Signature :</strong> Ajoutez des remarques, notes importantes et signez le rapport</li>
+                <li>Cliquez sur "Générer PDF" pour créer et télécharger le document final</li>
+                <li>Le PDF respecte exactement le format officiel de l'Église Néo Apostolique</li>
+                <li><strong>Nouveau :</strong> Le rapport PDF utilise maintenant toute la page sans espace vide</li>
+            </ul>
+        </div>
+        
+        <div id="notification" class="notification">
+            <i class="fas fa-check-circle"></i> PDF généré avec succès !
+        </div>
+    </div>
+
+
+
+
+
+
+
+
+
+<script>
+
+// Initialize jsPDF
+const { jsPDF } = window.jspdf;
+
+// Global variables
+let repetitionCount = 0;
+let logoData = null;
+let reportType = ''; // 'district', 'sous_district', 'communaute'
+let isLoading = false; // To prevent saving during loading
+
+// Tab management
+function openTab(tabId) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Remove active class from all buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show the selected tab
+    document.getElementById(tabId).classList.add('active');
+    
+    // Set active button
+    event.currentTarget.classList.add('active');
+}
+
+// Select report type
+function selectReportType(type) {
+    reportType = type;
+    
+    // Remove selected class from all cards
+    document.querySelectorAll('.type-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    // Add selected class to clicked card
+    document.getElementById(`${type}-type`).classList.add('selected');
+    
+    // Show/hide fields based on report type
+    if (type === 'district') {
+        document.getElementById('sous_district_group').style.display = 'none';
+        document.getElementById('communaute_group').style.display = 'none';
+    } else if (type === 'sous_district') {
+        document.getElementById('sous_district_group').style.display = 'block';
+        document.getElementById('communaute_group').style.display = 'none';
+    } else if (type === 'communaute') {
+        document.getElementById('sous_district_group').style.display = 'block';
+        document.getElementById('communaute_group').style.display = 'block';
+    }
+    
+    // Save form data
+    saveFormData();
+    
+    // Show notification
+    showNotification(`Type de rapport sélectionné : ${getReportTypeName(type)}`);
+}
+
+// Get report type name
+function getReportTypeName(type) {
+    switch(type) {
+        case 'district': return 'District';
+        case 'sous_district': return 'Sous-District';
+        case 'communaute': return 'Communauté';
+        default: return '';
+    }
+}
+
+// Add repetition fields
+function addRepetition() {
+    if (repetitionCount >= 7) {
+        alert("Maximum de 7 répétitions atteint");
+        return;
+    }
+    
+    repetitionCount++;
+    
+    const container = document.getElementById('repetitions-container');
+    const repetitionDiv = document.createElement('div');
+    repetitionDiv.className = 'repetition-form';
+    repetitionDiv.setAttribute('data-id', repetitionCount);
+    repetitionDiv.innerHTML = `
+        <div class="repetition-title">
+            <span>Répétition #${repetitionCount}</span>
+            <button class="delete-repetition" onclick="deleteRepetition(${repetitionCount})">
+                <i class="fas fa-trash"></i> Supprimer
+            </button>
+        </div>
+        <div class="repetition-grid">
+            <div class="form-group">
+                <label for="jour${repetitionCount}">Jour et Date :</label>
+                <input type="text" id="jour${repetitionCount}" placeholder="Lundi 01/01/2023">
+            </div>
+            
+            <div class="form-group">
+                <label for="heure${repetitionCount}">Heures :</label>
+                <input type="text" id="heure${repetitionCount}" placeholder="18h-20h">
+            </div>
+            
+            <div class="form-group">
+                <label for="tenue_par${repetitionCount}">Tenue Par :</label>
+                <input type="text" id="tenue_par${repetitionCount}" placeholder="Nom du responsable">
+            </div>
+            
+            <div class="form-group">
+                <label class="multi-items-label">Accompagné : <span class="items-count" id="accompagne-count-${repetitionCount}">0</span></label>
+                <div class="multi-items-container" id="accompagne-container-${repetitionCount}"></div>
+                <div class="add-item-form">
+                    <input type="text" class="add-item-input" id="accompagne-input-${repetitionCount}" placeholder="Nom de l'accompagnateur">
+                    <button type="button" class="add-item-btn" onclick="addAccompagnateur(${repetitionCount})">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="multi-items-label">Cantiques Appris : <span class="items-count" id="cantiques-appris-count-${repetitionCount}">0</span></label>
+                <div class="multi-items-container" id="cantiques-appris-container-${repetitionCount}"></div>
+                <div class="add-item-form">
+                    <input type="text" class="add-item-input" id="cantiques-appris-input-${repetitionCount}" placeholder="N° du cantique">
+                    <button type="button" class="add-item-btn" onclick="addCantiqueAppris(${repetitionCount})">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="multi-items-label">Cantiques Répétés : <span class="items-count" id="cantiques-repetes-count-${repetitionCount}">0</span></label>
+                <div class="multi-items-container" id="cantiques-repetes-container-${repetitionCount}"></div>
+                <div class="add-item-form">
+                    <input type="text" class="add-item-input" id="cantiques-repetes-input-${repetitionCount}" placeholder="N° du cantique">
+                    <button type="button" class="add-item-btn" onclick="addCantiqueRepete(${repetitionCount})">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="effectifs_s${repetitionCount}">Effectifs S (Hommes) :</label>
+                <input type="number" id="effectifs_s${repetitionCount}" placeholder="0" min="0">
+            </div>
+            
+            <div class="form-group">
+                <label for="effectifs_f${repetitionCount}">Effectifs F (Femmes) :</label>
+                <input type="number" id="effectifs_f${repetitionCount}" placeholder="0" min="0">
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(repetitionDiv);
+    attachRepetitionListeners(repetitionCount);
+    saveFormData();
+}
+
+function addItem(repetitionId, type) {
+    const input = document.getElementById(`${type}-input-${repetitionId}`);
+    const value = input.value.trim();
+    
+    if (value) {
+        const container = document.getElementById(`${type}-container-${repetitionId}`);
+        const itemId = `${type}-${repetitionId}-${Date.now()}`;
+        
+        const item = document.createElement('div');
+        item.className = 'multi-item';
+        item.id = itemId;
+        item.innerHTML = `
+            <div class="multi-item-content">${value}</div>
+            <button type="button" class="delete-item" onclick="deleteItem('${itemId}')">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        container.appendChild(item);
+        input.value = '';
+        updateItemsCount(`${type}-count-${repetitionId}`, container.childElementCount);
+        saveFormData();
+    }
+}
+
+function addAccompagnateur(repetitionId) { addItem(repetitionId, 'accompagne'); }
+function addCantiqueAppris(repetitionId) { addItem(repetitionId, 'cantiques-appris'); }
+function addCantiqueRepete(repetitionId) { addItem(repetitionId, 'cantiques-repetes'); }
+
+function updateItemsCount(elementId, count) {
+    const countElement = document.getElementById(elementId);
+    if (countElement) {
+        countElement.textContent = count;
+    }
+}
+
+function deleteItem(itemId) {
+    const item = document.getElementById(itemId);
+    if (item) {
+        const parts = itemId.split('-');
+        const type = parts[0];
+        const repetitionId = parts[1];
+        
+        item.remove();
+        
+        const container = document.getElementById(`${type}-container-${repetitionId}`);
+        if (container) {
+            updateItemsCount(`${type}-count-${repetitionId}`, container.childElementCount);
+        }
+        saveFormData();
+    }
+}
+
+function deleteRepetition(id) {
+    const repetitionDiv = document.querySelector(`.repetition-form[data-id="${id}"]`);
+    if (repetitionDiv) {
+        repetitionDiv.remove();
+        
+        const repetitions = document.querySelectorAll('.repetition-form');
+        repetitionCount = repetitions.length;
+
+        repetitions.forEach((rep, index) => {
+            const newId = index + 1;
+            const oldId = parseInt(rep.getAttribute('data-id'));
+            
+            if (oldId === newId) return;
+
+            rep.setAttribute('data-id', newId);
+            
+            rep.querySelector('.repetition-title span').textContent = `Répétition #${newId}`;
+            
+            rep.querySelectorAll('input, select, textarea, label, div[id], span[id]').forEach(el => {
+                if (el.id) el.id = el.id.replace(oldId, newId);
+                if (el.htmlFor) el.htmlFor = el.htmlFor.replace(oldId, newId);
+            });
+            
+            rep.querySelectorAll('button[onclick]').forEach(btn => {
+                const oldOnclick = btn.getAttribute('onclick');
+                if (oldOnclick) {
+                    btn.setAttribute('onclick', oldOnclick.replace(`(${oldId})`, `(${newId})`));
+                }
+            });
+        });
+        
+        saveFormData();
+    }
+}
+
+function handleLogoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        logoData = e.target.result;
+        document.getElementById('logo-preview-img').src = logoData;
+        saveFormData();
+    };
+    reader.readAsDataURL(file);
+}
+
+function showNotification(message) {
+    const notification = document.getElementById('notification');
+    notification.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+    notification.classList.add('show');
+    
+    setTimeout(() => {
+        notification.classList.remove('show');
+    }, 3000);
+}
+
+function formatNumber(value) {
+    return value === 0 || value === '0' ? '' : value;
+}
+
+function getItemsFromContainer(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return [];
+    return Array.from(container.querySelectorAll('.multi-item-content')).map(item => item.textContent);
+}
+
+function saveFormData() {
+    if (isLoading) return;
+    
+    const formData = {
+        reportType,
+        district: document.getElementById('district').value,
+        sous_district: document.getElementById('sous_district').value,
+        communaute: document.getElementById('communaute').value,
+        mois: document.getElementById('mois').value,
+        remarques: document.getElementById('remarques').value,
+        nb: document.getElementById('nb').value,
+        rapporteur: document.getElementById('rapporteur').value,
+        logoData: logoData,
+        repetitions: []
+    };
+    
+    for (let i = 1; i <= repetitionCount; i++) {
+        if (document.querySelector(`.repetition-form[data-id="${i}"]`)) {
+            formData.repetitions.push({
+                jour: document.getElementById(`jour${i}`).value,
+                heure: document.getElementById(`heure${i}`).value,
+                tenue_par: document.getElementById(`tenue_par${i}`).value,
+                accompagne: getItemsFromContainer(`accompagne-container-${i}`),
+                cantiques_appris: getItemsFromContainer(`cantiques-appris-container-${i}`),
+                cantiques_repetes: getItemsFromContainer(`cantiques-repetes-container-${i}`),
+                effectifs_s: document.getElementById(`effectifs_s${i}`).value,
+                effectifs_f: document.getElementById(`effectifs_f${i}`).value
+            });
+        }
+    }
+    
+    localStorage.setItem('repetitionReportData', JSON.stringify(formData));
+    showNotification("Rapport sauvegardé localement");
+}
+
+function loadItemsIntoContainer(containerId, items, repetitionId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    
+    container.innerHTML = '';
+    const type = containerId.split('-')[0];
+    
+    items.forEach(item => {
+        const itemId = `${type}-${repetitionId}-${Date.now()}-${Math.random()}`;
+        const itemElement = document.createElement('div');
+        itemElement.className = 'multi-item';
+        itemElement.id = itemId;
+        itemElement.innerHTML = `
+            <div class="multi-item-content">${item}</div>
+            <button type="button" class="delete-item" onclick="deleteItem('${itemId}')">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        container.appendChild(itemElement);
+    });
+    
+    updateItemsCount(`${type}-count-${repetitionId}`, items.length);
+}
+
+function loadFormData() {
+    const savedData = localStorage.getItem('repetitionReportData');
+    if (savedData) {
+        isLoading = true;
+        const formData = JSON.parse(savedData);
+        
+        if (formData.reportType) selectReportType(formData.reportType);
+        
+        document.getElementById('district').value = formData.district || '';
+        document.getElementById('sous_district').value = formData.sous_district || '';
+        document.getElementById('communaute').value = formData.communaute || '';
+        document.getElementById('mois').value = formData.mois || '';
+        document.getElementById('remarques').value = formData.remarques || '';
+        document.getElementById('nb').value = formData.nb || '';
+        document.getElementById('rapporteur').value = formData.rapporteur || '';
+        
+        if (formData.logoData) {
+            logoData = formData.logoData;
+            document.getElementById('logo-preview-img').src = logoData;
+        }
+        
+        if (formData.repetitions && formData.repetitions.length > 0) {
+            repetitionCount = 0;
+            document.getElementById('repetitions-container').innerHTML = '';
+            
+            formData.repetitions.forEach(rep => {
+                addRepetition();
+                const currentId = repetitionCount;
+                
+                document.getElementById(`jour${currentId}`).value = rep.jour || '';
+                document.getElementById(`heure${currentId}`).value = rep.heure || '';
+                document.getElementById(`tenue_par${currentId}`).value = rep.tenue_par || '';
+                document.getElementById(`effectifs_s${currentId}`).value = rep.effectifs_s || '';
+                document.getElementById(`effectifs_f${currentId}`).value = rep.effectifs_f || '';
+                
+                if (rep.accompagne) loadItemsIntoContainer(`accompagne-container-${currentId}`, rep.accompagne, currentId);
+                if (rep.cantiques_appris) loadItemsIntoContainer(`cantiques-appris-container-${currentId}`, rep.cantiques_appris, currentId);
+                if (rep.cantiques_repetes) loadItemsIntoContainer(`cantiques-repetes-container-${currentId}`, rep.cantiques_repetes, currentId);
+            });
+        }
+        
+        isLoading = false;
+        showNotification("Rapport précédent chargé");
+    }
+}
+
+function attachRepetitionListeners(id) {
+    const fields = [`#jour${id}`, `#heure${id}`, `#tenue_par${id}`, `#effectifs_s${id}`, `#effectifs_f${id}`];
+    fields.forEach(selector => {
+        const field = document.querySelector(selector);
+        if (field) field.addEventListener('input', saveFormData);
+    });
+}
+
+async function handleGeneratePDF() {
+    if (!reportType) {
+        showNotification("Veuillez sélectionner un type de rapport");
+        return;
+    }
+    
+    const district = document.getElementById('district').value || '....................';
+    const sous_district = document.getElementById('sous_district').value || '....................';
+    const communaute = document.getElementById('communaute').value || '....................';
+    const mois = document.getElementById('mois').value || '..........................';
+    const remarques = document.getElementById('remarques').value || '................................................................................';
+    const nb = document.getElementById('nb').value || '................................................................................';
+    const rapporteur = document.getElementById('rapporteur').value || '................................';
+
+    const repetitions = [];
+    for (let i = 1; i <= 7; i++) {
+        if (document.querySelector(`.repetition-form[data-id="${i}"]`)) {
+            const effectifs_s = parseInt(document.getElementById(`effectifs_s${i}`).value) || 0;
+            const effectifs_f = parseInt(document.getElementById(`effectifs_f${i}`).value) || 0;
+            repetitions.push({
+                jour: document.getElementById(`jour${i}`).value || '',
+                heure: document.getElementById(`heure${i}`).value || '',
+                tenue_par: document.getElementById(`tenue_par${i}`).value || '',
+                accompagne: getItemsFromContainer(`accompagne-container-${i}`),
+                cantiques_appris: getItemsFromContainer(`cantiques-appris-container-${i}`),
+                cantiques_repetes: getItemsFromContainer(`cantiques-repetes-container-${i}`),
+                effectifs_s,
+                effectifs_f,
+                total: effectifs_s + effectifs_f
+            });
+        } else {
+            repetitions.push({ jour:'', heure:'', tenue_par:'', accompagne:[], cantiques_appris:[], cantiques_repetes:[], effectifs_s:0, effectifs_f:0, total:0 });
+        }
+    }
+
+    const doc = new jsPDF('landscape');
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 10;
+    const startY = 10;
+    
+    const noir = [0, 0, 0], vertClair = [144, 238, 144], rouge = [220, 20, 60], bleuCiel = [135, 206, 235], cafeClair = [210, 180, 140];
+
+    if (logoData) {
+        try {
+            doc.addImage(logoData, 'PNG', pageWidth - 25 - margin, startY, 25, 25);
+        } catch (e) {
+            console.error("Erreur lors de l'ajout du logo", e);
+        }
+    }
+
+    doc.setFontSize(15).setFont(undefined, 'bold').setTextColor(...noir).text("EGLISE NEO APOSTOLIQUE DE LA RDC SUD EST", margin, startY);
+    doc.setFontSize(14).setTextColor(...vertClair).text("REGION APOSTOLIQUE DU SUD", margin, startY + 7);
+    doc.setFontSize(14).setTextColor(...rouge).text("CHAMP APOSTOLIQUE DE LUBUMBASHI NORD", margin, startY + 14);
+
+    let currentY = startY + 24;
+    if (reportType !== 'district') {
+        doc.setFontSize(14).setTextColor(...bleuCiel).text(`DISTRICT DE ${district}`, margin, currentY);
+        currentY += 7;
+    }
+    if (reportType === 'sous_district' || reportType === 'communaute') {
+        doc.setFontSize(14).setTextColor(...cafeClair).text(`SOUS DISTRICT DE ${sous_district}`, margin, currentY);
+        currentY += 7;
+    }
+    if (reportType === 'communaute') {
+        doc.setFontSize(14).setTextColor(...noir).text(`COMMUNAUTE DE ${communaute}`, margin, currentY);
+        currentY += 7;
+    }
+    if (reportType === 'district') {
+        doc.setFontSize(14).text(`DISTRICT DE ${district}`, margin, currentY);
+        currentY += 7;
+    }
+
+    doc.setFontSize(18).setFont(undefined, 'bold').setTextColor(...noir).text("RAPPORT DES REPETITIONS", pageWidth / 2, currentY + 10, { align: 'center' });
+    doc.setFontSize(14).setTextColor(...noir).text(`MOIS: ${mois}`, pageWidth / 2, currentY + 18, { align: 'center' });
+
+    const headers = [
+        [{ content: 'N°', rowSpan: 2 }, { content: 'Jours Et Dates', rowSpan: 2 }, { content: 'Heures', rowSpan: 2 }, { content: 'Tenue Par', rowSpan: 2 }, { content: 'Accompagné', rowSpan: 2 }, { content: 'Cantiques Appris', rowSpan: 2 }, { content: 'Cantiques Répétés', rowSpan: 2 }, { content: 'Effectifs', colSpan: 3, styles: { halign: 'center' } }],
+        [{ content: 'S', styles: { halign: 'center' } }, { content: 'F', styles: { halign: 'center' } }, { content: 'Total', styles: { halign: 'center' } }]
+    ];
+    
+    const tableData = repetitions.map((rep, index) => [
+        (index + 1).toString(), rep.jour, rep.heure, rep.tenue_par, rep.accompagne.join('\n'), rep.cantiques_appris.join('\n'), rep.cantiques_repetes.join('\n'), formatNumber(rep.effectifs_s), formatNumber(rep.effectifs_f), formatNumber(rep.total)
+    ]);
+
+    doc.autoTable({
+        startY: currentY + 25,
+        head: headers,
+        body: tableData,
+        theme: 'grid',
+        styles: { fontSize: 10, cellPadding: 2, lineColor: [0, 0, 0], lineWidth: 0.2, textColor: [0, 0, 0], halign: 'center', valign: 'middle' },
+        headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: 'bold', lineWidth: 0.5 },
+        columnStyles: { 0: { cellWidth: 10 }, 1: { cellWidth: 30 }, 2: { cellWidth: 20 }, 3: { cellWidth: 35 }, 4: { cellWidth: 40 }, 5: { cellWidth: 40 }, 6: { cellWidth: 40 }, 7: { cellWidth: 12 }, 8: { cellWidth: 12 }, 9: { cellWidth: 15 } },
+    });
+
+    const finalY = doc.lastAutoTable.finalY + 10;
+    doc.setFontSize(12).setTextColor(...noir).text(`Remarques : ${remarques}`, 14, finalY).text(`NB : ${nb}`, 14, finalY + 8);
+    
+    const rapporteurText = `RAPPORTEUR: ${rapporteur}`;
+    const textWidth = doc.getTextWidth(rapporteurText);
+    doc.setFontSize(13).setFont(undefined, 'bold').text(rapporteurText, pageWidth - 14 - textWidth, finalY + 16);
+
+    const dateStr = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+    doc.setFontSize(12).setFont(undefined, 'normal').text(`Fait à Lubumbashi, le ${dateStr}`, pageWidth / 2, finalY + 25, { align: 'center' });
+
+    doc.save(`Rapport_${getReportTypeName(reportType)}_${mois || 'Mois'}.pdf`);
+    showNotification(`Rapport ${getReportTypeName(reportType)} généré avec succès !`);
+}
+
+function resetForm() {
+    if (!confirm("Êtes-vous sûr de vouloir réinitialiser le formulaire? Toutes les données seront perdues.")) {
+        return;
+    }
+    
+    document.getElementById('district').value = '';
+    document.getElementById('sous_district').value = '';
+    document.getElementById('communaute').value = '';
+    document.getElementById('mois').value = '';
+    document.getElementById('remarques').value = '';
+    document.getElementById('nb').value = '';
+    document.getElementById('rapporteur').value = '';
+    
+    document.getElementById('repetitions-container').innerHTML = '';
+    repetitionCount = 0;
+    
+    logoData = null;
+    document.getElementById('logo-preview-img').src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24'%3E%3Cpath fill='%231a2a6c' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.88-11.71L10 14.17l-2.12-2.12a.996.996 0 1 0-1.41 1.41l2.82 2.83c.39.39 1.02.39 1.41 0l5.3-5.3a.996.996 0 0 0 0-1.41c-.38-.39-1.02-.39-1.4-.01z'/%3E%3C/svg%3E";
+    document.getElementById('logo-upload' ).value = '';
+    
+    reportType = '';
+    document.querySelectorAll('.type-card').forEach(card => card.classList.remove('selected'));
+    document.getElementById('sous_district_group').style.display = 'block';
+    document.getElementById('communaute_group').style.display = 'block';
+    
+    localStorage.removeItem('repetitionReportData');
+    
+    addRepetition();
+    showNotification("Formulaire réinitialisé");
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const formFields = ['#district', '#sous_district', '#communaute', '#mois', '#remarques', '#nb', '#rapporteur'];
+    formFields.forEach(selector => {
+        const field = document.querySelector(selector);
+        if (field) field.addEventListener('input', saveFormData);
+    });
+    
+    if (localStorage.getItem('repetitionReportData')) {
+        loadFormData();
+    } else {
+        addRepetition();
+    }
+});
+</script>
+</body>
+</html>
